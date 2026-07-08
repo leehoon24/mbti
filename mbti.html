@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>중소벤처기업부 청년인턴 공직 성향 진단 시스템</title>
+    <style>
+        /* 중소벤처기업부 오피셜 아이덴티티 및 모던 토스 UX/UI 시스템 */
+        :root {
+            --gok-blue: #003764;      /* 메인 청색 */
+            --gok-red: #e4032e;       /* 포인트 적색 */
+            --gok-green: #008453;     /* 중기부 상생/녹색 포인트 */
+            --gok-gray: #575757;      /* 정부회색 */
+            --toss-light-blue: #edf4fa;
+            --text-main: #191f28;
+            --text-sub: #4e5968;
+            --text-desc: #8b95a1;
+            --border-line: #eceff2;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent; 
+        }
+
+        body {
+            background-color: #f2f4f6;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 12px;
+        }
+
+        /* 스마트폰 최적화 가변 프레임 */
+        .app-frame {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 500px; 
+            min-height: calc(100vh - 24px); 
+            border-radius: 24px;
+            box-shadow: 0 16px 40px rgba(0, 55, 100, 0.04);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--border-line);
+            transition: max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* 고정 헤더 - 로고 히든 링크화 */
+        .app-header {
+            padding: 18px 20px;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            border-bottom: 1px solid var(--border-line);
+            background: #ffffff;
+            user-select: none;
+        }
+
+        .logo-image-area {
+            height: 38px; 
+            display: flex;
+            align-items: center;
+            cursor: pointer; 
+        }
+
+        .logo-image-area img {
+            height: 100%;
+            width: auto;
+            object-fit: contain;
+        }
+
+        /* 모바일 최적화 뷰 콘텐츠 패딩 */
+        .view-content {
+            padding: 28px 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            flex-grow: 1;
+        }
+
+        .panel.active {
+            display: flex;
+        }
+
+        /* 타이포그래피 모바일 스케일링 */
+        .headline {
+            font-size: 22px;
+            font-weight: 700;
+            line-height: 1.4;
+            letter-spacing: -0.4px;
+            color: var(--text-main);
+            margin-bottom: 12px;
+        }
+
+        .lead {
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--text-sub);
+            margin-bottom: 30px;
+        }
+
+        /* 하단 고정형 터치 버튼 */
+        .action-btn {
+            background-color: var(--gok-blue);
+            color: #ffffff;
+            border: none;
+            padding: 16px;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s;
+            margin-top: auto; 
+        }
+
+        /* 진행 인디케이터 */
+        .track {
+            background-color: var(--border-line);
+            height: 4px;
+            border-radius: 2px;
+            margin-bottom: 32px;
+        }
+
+        .fill {
+            background-color: var(--gok-green);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        /* 모바일 전용 원터치 카드 */
+        .card-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-card {
+            background-color: #f8f9fa;
+            border: 1px solid transparent;
+            padding: 18px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 14px;
+            line-height: 1.5;
+            font-weight: 600;
+            color: var(--text-main);
+            transition: all 0.15s;
+        }
+
+        .option-card:hover, .option-card:active {
+            background-color: #ffffff;
+            border-color: var(--gok-blue);
+            box-shadow: 0 4px 12px rgba(0, 55, 100, 0.04);
+        }
+
+        /* 결과 화면 디자인 */
+        .badge {
+            align-self: flex-start;
+            background-color: #e6f6f0;
+            color: var(--gok-green);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .divider {
+            height: 1px;
+            background-color: var(--border-line);
+            margin: 24px 0;
+        }
+
+        .match-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .rel-card {
+            padding: 16px;
+            border-radius: 12px;
+            border-left: 4px solid transparent;
+        }
+        .rel-card.good { background-color: #f2f8ff; border-left-color: var(--gok-blue); }
+        .rel-card.bad { background-color: #fff5f5; border-left-color: var(--gok-red); }
+
+        .rel-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+        .rel-card.good .rel-title { color: var(--gok-blue); }
+        .rel-card.bad .rel-title { color: var(--gok-red); }
+        .rel-desc { font-size: 12.5px; line-height: 1.4; color: var(--text-sub); }
+
+        /* 대시보드 무대 연출 레이아웃 */
+        .admin-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .metric-card {
+            background: #ffffff;
+            border: 1px solid var(--border-line);
+            padding: 16px;
+            border-radius: 12px;
+        }
+
+        .metric-label { font-size: 12px; color: var(--text-desc); margin-bottom: 4px; font-weight: 600; }
+        .metric-value { font-size: 22px; font-weight: 800; color: var(--gok-blue); }
+
+        .screen-dashboard-layout {
+            display: grid;
+            grid-template-columns: 1.2fr 1.8fr;
+            gap: 20px;
+            height: 380px;
+        }
+
+        .scr-chart-zone {
+            border: 1px solid var(--border-line);
+            padding: 16px;
+            border-radius: 12px;
+            overflow-y: auto;
+            background: #ffffff;
+        }
+
+        .scr-desc-zone {
+            background-color: #f8f9fa;
+            border: 1px solid var(--border-line);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .scr-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 6px;
+        }
+        .scr-row.selected { background-color: var(--toss-light-blue); }
+
+        .scr-label { width: 100px; font-size: 12px; font-weight: 700; }
+        .scr-bar-bg { flex-grow: 1; background: #edf1f5; height: 12px; border-radius: 6px; overflow: hidden; margin: 0 10px; }
+        .scr-bar-fill { background: var(--gok-blue); height: 100%; width: 0%; transition: width 0.3s; }
+        .scr-val { width: 35px; font-size: 12px; font-weight: 700; text-align: right; }
+
+        .desc-placeholder { text-align: center; color: var(--text-desc); font-size: 14px; font-weight: 600; }
+
+        .reset-action-btn {
+            background-color: #fff5f5;
+            color: var(--gok-red);
+            border: 1px solid rgba(228, 3, 46, 0.2);
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 14px;
+            transition: all 0.2s;
+        }
+        .reset-action-btn:hover {
+            background-color: var(--gok-red);
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+<div id="main-frame" class="app-frame">
+    <!-- 고정 헤더 -->
+    <header class="app-header">
+        <div class="logo-image-area" onclick="triggerHiddenAdmin()">
+            <img src="1.중소벤처기업부_국_가로.jpg" alt="중소벤처기업부">
+        </div>
+    </header>
+
+    <div class="view-content">
+        <!-- 1. 인트로 패널 -->
+        <div id="panel-intro" class="panel active">
+            <h1 class="headline" style="color: var(--gok-blue); font-size: 24px;">나의 공직 성향은<br>어떤 모습일까요?</h1>
+            <p class="lead">중소벤처기업부 인턴십 과정에서 발현될 나만의 실무 스타일과 협업 밸런스를 확인해보세요.</p>
+            <button class="action-btn" onclick="switchView('panel-quiz')">진단 시작하기</button>
+        </div>
+
+        <!-- 2. 문항 진단 패널 -->
+        <div id="panel-quiz" class="panel">
+            <div class="track">
+                <div id="fill-bar" class="fill"></div>
+            </div>
+            <h2 id="quiz-title" class="headline" style="font-size: 17px; margin-bottom: 24px; min-height: 50px;">문항 로딩 중...</h2>
+            <div class="card-group">
+                <div id="ansA" class="option-card" onclick="processAnswer('A')">선택지 A</div>
+                <div id="ansB" class="option-card" onclick="processAnswer('B')">선택지 B</div>
+            </div>
+        </div>
+
+        <!-- 3. 상세 결과 패널 -->
+        <div id="panel-result" class="panel">
+            <div id="res-code" class="badge">OFRP</div>
+            <h1 id="res-title" class="headline" style="font-size: 22px; margin-bottom: 6px;">프로 행정러 인턴</h1>
+            <p id="res-line" class="lead" style="color: var(--gok-blue); font-weight: 700; margin-bottom: 16px;"></p>
+            <p id="res-full" class="lead" style="font-size: 13.5px; margin-bottom: 0; color: var(--text-sub); line-height: 1.6;"></p>
+            
+            <div class="divider"></div>
+            
+            <h2 class="headline" style="font-size: 15px; margin-bottom: 12px;">공직 협업 성향 가이드</h2>
+            <div class="match-grid">
+                <div class="rel-card good">
+                    <div id="card-good-title" class="rel-title">최고의 파트너</div>
+                    <div id="card-good-desc" class="rel-desc"></div>
+                </div>
+                <div class="rel-card bad">
+                    <div id="card-bad-title" class="rel-title">주의대상 파트너</div>
+                    <div id="card-bad-desc" class="rel-desc"></div>
+                </div>
+            </div>
+            <button class="action-btn" style="background-color: #edf1f5; color: var(--text-sub); margin-top: 24px; box-shadow: none;" onclick="location.reload()">다시 진단하기</button>
+        </div>
+
+        <!-- 4. PC 대형 스크린 전용 히든 프리미엄 대시보드 패널 -->
+        <div id="panel-admin" class="panel">
+            <h1 class="headline" style="font-size: 20px; margin-bottom: 4px; color: var(--gok-blue);">실시간 검사 현황 브리핑</h1>
+            <p class="lead" style="margin-bottom: 18px; font-size: 13px;">유형 리스트를 클릭하시면 심층 해설지가 우측 스크린에 대형 출력됩니다.</p>
+            
+            <div class="admin-metrics">
+                <div class="metric-card">
+                    <div class="metric-label">현재 참여 완료자</div>
+                    <div id="m-total" class="metric-value">0명</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">기수 내 대세 성향</div>
+                    <div id="m-trend" class="metric-value" style="font-size: 15px; margin-top: 4px; color: var(--gok-green);">데이터 수집 중</div>
+                </div>
+            </div>
+
+            <div class="screen-dashboard-layout">
+                <div id="scr-chart" class="scr-chart-zone"></div>
+                <div id="scr-desc" class="scr-desc-zone">
+                    <div class="desc-placeholder">좌측의 인턴 유형을 선택하시면<br>대형 브리핑 카드가 활성화됩니다.</div>
+                </div>
+            </div>
+            <button class="reset-action-btn" onclick="clearMockDatabase()">대시보드 누적 데이터 전체 초기화</button>
+            <button class="action-btn" style="background-color: var(--text-main); margin-top: 14px;" onclick="exitAdminPanel()">테스트 메인으로 복귀</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { type: 'EI', q: '인턴십 첫 출근 날 점심시간, 당신의 선택은?', a: '다른 조 인턴들까지 다 같이 모여서 왁자지껄하게 먹으러 간다.', b: '우리 조원 몇 명과만 차분하게 대화를 나누며 먹는다.' },
+        { type: 'EI', q: '사수 주무관님이 협업이 필요한 부서 합동 프로젝트를 제안했을 때?', a: '타 부서 사람들과 회의하고 조율하는 과정이 기대된다.', b: '내게 주어진 명확한 개인 R&R(역할)을 혼자 깊게 파고드는 게 편하다.' },
+        { type: 'EI', q: '퇴근 후 동기들이 "오늘 가볍게 맥주 한잔하자"고 톡방에 제안한다면?', a: '"무조건 가야죠!" 번개 모임은 언제나 환영이다.', b: '마음은 고맙지만, 오늘 쌓인 피로를 풀기 위해 집으로 향한다.' },
+        { type: 'EI', q: '모르는 업무 프로세스가 생겼을 때 나의 행동은?', a: '옆 자리 동기나 근처 주무관님께 바로 질문해서 힌트를 얻는다.', b: '일단 인트라넷 매뉴얼이나 기존 기안문 서류를 먼저 정독하며 독학한다.' },
+        { type: 'EI', q: '조별 과제 발표자를 정해야 하는 상황이 왔다.', a: '내가 직접 발표를 맡아 우리 조의 성과를 멋지게 보여주고 싶다.', b: '발표보다는 뒤에서 자료를 완벽하게 서포트하는 역할을 맡고 싶다.' },
+        { type: 'EI', q: '행사장 안내 데스크 지원 근무를 서게 되었다.', a: '민원인들이나 방문객들을 직접 응대하며 안내할 때 에너지가 난다.', b: '명찰 배부나 서류 정리 등 후방에서 서포트할 때 마음이 편하다.' },
+        { type: 'EI', q: '메신저로 협업 요청을 보낼 때 나의 스타일은?', a: '"동기님 바쁘시죠! 혹시 이것 좀~" 가벼운 스몰토크와 이모티콘을 섞는다.', b: '용건만 명확하고 깔끔하게 텍스트로 전달한다.' },
+        { type: 'EI', q: '인턴십 한 달 차, 지인들이 나에게 하는 말은?', a: '"너 벌써 다른 권역 인턴들이랑 다 친해졌더라?"', b: '"너 우리 조 사람들이랑 진짜 끈끈해진 것 같아."' },
+        { type: 'SN', q: '기안문 작성 미션을 받았다. 내가 가장 먼저 확인하는 것은?', a: '작년도 선배 인턴들이 작성했던 기존 합격 기안문 샘플과 양식.', b: '이번 기안문을 통해 우리 부서가 나아가야 할 새로운 정책 방향성.' },
+        { type: 'SN', q: '아이디어 회의 중 동기가 현실성 없는 파격적인 제안을 냈을 때 내 생각은?', a: '아이디어는 좋은데, 예산이랑 인력 규정상 실현 가능성이 낮아 보인다.', b: '오, 되게 신선하다! 현실적인 제약은 나중에 조율하고 일단 구체화해보고 싶다.' },
+        { type: 'SN', q: '사수 주무관님이 업무 지시를 내릴 때 선호하는 방식은?', a: '"A 양식 열어서 폰트 12로 오늘 4시까지 채워줘" 같은 구체적인 지시.', b: '"이번 청년 정책 트렌드 분석해서 자유롭게 한 페이지로 요약해 봐" 같은 자율적 지시.' },
+        { type: 'SN', q: '업무 중 단순 반복적이지만 정확성이 필요한 엑셀 데이터 정리를 맡았다.', a: '규칙이 명확해서 마음이 편하고, 정확하게 채워 넣는 재미가 있다.', b: '조금 지루하게 느껴져서, 이 과정을 자동화하거나 바꿀 방법이 없을지 고민한다.' },
+        { type: 'SN', q: '중기부 정책 홍보 카드뉴스를 제작해야 한다. 내가 중점을 두는 것은?', a: '혜택 금액, 지원 대상, 신청 날짜 등 정확한 팩트 위주의 정보 전달.', b: '청년들의 감성을 자극하고 눈길을 사로잡을 수 있는 트렌디한 콘셉트.' },
+        { type: 'SN', q: '기관장님과의 간담회 자리, 어떤 이야기에 더 집중하게 되는가?', a: '현재 우리 부처가 당면한 예산 현황과 하반기 주요 추진 사업 수치들.', b: '미래 중소벤처 생태계의 비전과 청년 인턴들에게 바라는 장기적 역할론.' },
+        { type: 'SN', q: '매뉴얼을 읽을 때 나의 스타일은?', a: '첫 페이지부터 주의사항까지 꼼꼼하게 정독한다.', b: '큰 흐름과 목차 위주로 빠르게 훑어본 뒤 필요할 때 찾아본다.' },
+        { type: 'SN', q: '동기가 "만약 우리가 정규직으로 바로 임용된다면 어떨까?"라고 묻는다면?', a: '"일단 인턴 수료부터 잘하고 생각하자."', b: '"대박, 그럼 나 세종 본청 갈래! 넌 어디 갈래?" 하며 상상의 나래를 편다.' },
+        { type: 'TF', q: '동기 인턴이 밤새 작성한 서류에 심각한 서식 오류를 발견했다. 나의 행동은?', a: '"동기님, 여기 표 테두리랑 자간 깨졌어요. 고쳐야 할 것 같아요." 직설적으로 알려준다.', b: '밤새 고생했을 동기의 마음이 먼저 쓰여, "고생 많으셨어요"라고 격려한 뒤 조심스럽게 꺼낸다.' },
+        { type: 'TF', q: '조별 평가 결과가 나왔는데 우리 조가 최하위를 기록했다. 내 머릿속에 먼저 드는 생각은?', a: '어디서 감점이 되었는지 점수표와 논리적 오류를 냉정하게 분석한다.', b: '실망하고 기운 빠졌을 조원들의 침체된 분위기를 어떻게 다독일지 고민한다.' },
+        { type: 'TF', q: '업무 효율성은 엄청 높은데 성격이 까칠한 동기 vs 업무 속도는 좀 느린데 성격이 천사 같은 동기', a: '일할 때는 확실한 게 최고, 전자가 같이 일하기 편하다.', b: '조직 분위기가 좋아야 능률도 오르는 법, 후자가 같이 일하기 편하다.' },
+        { type: 'TF', q: '사수가 내 기안문을 보고 "고생했는데 서식이 조금 아쉽네"라고 피드백했다.', a: '\'서식 어디가 틀렸다는 거지? 명확하게 물어보고 고쳐야겠다.\'', b: '\'열심히 썼는데 아쉽다고 하시네... 내 기안문이 마음에 안 드시나?\' 서운함이 먼저 든다.' },
+        { type: 'TF', q: '동기가 업무 실수를 해서 크게 낙담하고 있을 때, 내가 건넬 위로는?', a: '"이미 벌어진 일이니까 해결책부터 찾자. 사수님께 보고할 시나리오 같이 짜줄게."', b: '"헐, 진짜 속상하겠다. 누구나 처음엔 다 실수해. 너무 자책하지 마."' },
+        { type: 'TF', q: '동기 인턴의 생일인 것을 알게 되었다. 나의 행동은?', a: '실용적으로 쓸 수 있는 스타벅스 기프티콘을 메신저로 쿨하게 보낸다.', b: '정성 섞인 메시지 카드와 함께 동기가 평소 좋아하던 작은 간식을 챙겨준다.' },
+        { type: 'TF', q: '회 의 중 의견 충돌이 발생했다. 내가 지향하는 해결 방식은?', a: '각 대안의 장단점을 객관적인 데이터와 논리로 비교해 결론을 도출한다.', b: '최대한 갈등 없이 모두가 조금씩 양보하여 상호 만족할 수 있는 합의점을 찾는다.' },
+        { type: 'JP', q: '일주일의 기한이 남은 미션이 떨어졌다. 나의 진행 스타일은?', a: '일별로 분량을 쪼개서 매일 계획한 만큼 안정적으로 진행한다.', b: '마감 직전 몰입도가 최대로 올라올 때 타임어택으로 빠르게 끝낸다.' },
+        { type: 'JP', q: '출근 직후 모니터 앞에 앉은 나의 책상 모습은?', a: '오늘 해야 할 일(To-do list)이 다이어리나 포스트잇에 깔끔하게 정리되어 있다.', b: '특별한 메모 없이, 메신저와 메일함을 열어보며 즉흥적으로 업무를 시작한다.' },
+        { type: 'JP', q: '회의 중 예상치 못한 돌발 상황이 발생해 기존 계획을 전면 수정해야 한다.', a: '짜 놓았던 프로세스가 꼬여서 스트레스를 받고 머리가 복잡해진다.', b: '"오히려 좋아!" 급변하는 상황에 맞춰 임기응변을 발휘할 때 짜릿함을 느낀다.' },
+        { type: 'JP', q: '퇴근 30분 전, 사수 주무관님이 긴급한 내일 아침 보고용 자료 서치를 요청했다.', a: '계획에 없던 돌발 업무라 당황스럽지만, 오늘 무조건 완벽히 정리해 두고 퇴근한다.', b: '일단 가능한 범위까지만 유연하게 서치해 두고, 부족한 부분은 내일 일찍 출근해서 채운다.' },
+        { type: 'JP', q: '인턴 조별 워크숍 일정을 짤 때 내가 선호하는 방식은?', a: '몇 시 몇 분에 어디로 이동하고 점심은 무엇을 먹을지 미리 확정해야 마음이 편하다.', b: '굵직한 뼈대만 정해두고, 구체적인 동선이나 메뉴는 당일 현장 분위기에 맞춰 정한다.' },
+        { type: 'JP', q: '서류 정리 미션을 완료했다. 내가 결과물을 제출하는 시점은?', a: '검토까지 완벽하게 끝내고 약속된 마감 시간보다 한 시간 먼저 정중히 제출한다.', b: '마감 시간 1분 전까지 붙잡고 수정하다가 타이밍에 맞춰 아슬아슬하게 제출한다.' },
+        { type: 'JP', q: '인턴십을 마치고 주말이 되었다. 나의 휴식 스타일은?', a: '주말 동안 무엇을 할지 맛집이나 전시회 일정을 미리 예약해 둔다.', b: '아무 계획 없이 침대에 누워 있다가, 그날 내키는 대로 움직인다.' }
+    ];
+
+    const profiles = {
+        "OFRP": { title: "프로 행정러 인턴", line: "주어진 프레임 안에서 오차 없는 완벽을 추구합니다.", desc: "철두철미한 타임라인 계획과 완벽한 데이터 분석을 최우선으로 여깁니다. 서식 정리와 프로세스 준수 능력이 기수 내 최고 수준이며 보고서의 누락이나 논리적 하자를 용납하지 않습니다.", match: "CFRP (조용한 모범생)", matchBody: "명밀한 서식 체크와 계획 이행을 소리 없이 완벽히 서포트하므로 복잡한 기안문 작성 시 최고의 생산성을 공유합니다.", clash: "CVEA (감성 아티스트)", clashBody: "정형화된 서식 규정을 무시하고 직관과 감성 위주로 즉흥적인 일 처리를 선호하므로 소통 갈등이 깊어집니다." },
+        "OFRA": { title: "스피드 해결사 인턴", line: "현실의 난관을 실시간 데이터로 격파합니다.", desc: "가장 현실적인 대안과 지침을 무기 삼아 현장 민원 및 까다로운 데이터 실무 오류를 신속히 해결합니다. 복잡한 의사결정 구조 속에서도 결론 위주의 빠른 정리를 선호합니다.", match: "CFRA (팩트 폭격기)", matchBody: "사실과 이성적 통계에 근거한 정밀한 분석을 묵묵히 서포트해 주어, 현안 대안 도출 레이스 시 최고 속도를 냅니다.", clash: "CVEP (이상적인 관찰자)", clashBody: "현실적인 수치나 규정보다는 장기적인 당위성과 개인 가치, 조직원들의 감성을 먼저 챙겨 보고 딜레이를 유발하곤 합니다." },
+        "OFEP": { title: "조화로운 리더 인턴", line: "동기들의 마음을 모아 확실한 목표를 달성합니다.", desc: "팀원 개개인의 역량과 감성적 컨디션을 면밀히 파악하면서도 계획된 일정대로 산출물을 정확히 뽑아냅니다. 조 내부의 갈등을 유연하게 중재하는 매니징이 뛰어납니다.", match: "CFEP (묵묵한 지원군)", matchBody: "보이지 않는 후방에서 팀원들의 감성을 조용히 챙기고 계획을 뒷받침하므로 안정적인 팀워크를 유지합니다.", clash: "CVRA (재야의 고수)", clashBody: "평소에는 무심하다가 결정적인 마감 직전에 룰을 깨는 즉흥 아이디어를 들고 와서 기존에 짜둔 팀의 완벽한 계획을 뒤흔듭니다." },
+        "OFEA": { title: "분위기 메이커 인턴", line: "지치지 않는 긍정성으로 부서의 벽을 허눕니다.", desc: "권역과 조를 초월한 네트워킹 능력을 보유하며, 돌발 상황에서도 특유의 유연성과 쾌활함으로 소통 분위기를 반전시킵니다. 인턴 간 만남과 소모임을 주도하는 주역입니다.", match: "CFEA (다재다능 은둔자)", matchBody: "튀지 않으면서도 현장의 변화무쌍한 미션 요구를 다재다능하게 받아주고 뒤를 지탱해 주어 환상의 호흡을 발휘합니다.", clash: "CVRP (독립 연구원)", clashBody: "철저히 홀로 고독하게 몰두하여 문서 깊이를 파고들고 싶어 하기에, 잦은 소통 시도가 상대에게 큰 부담을 줄 수 있습니다." },
+        "OVRP": { title: "전략 기획가 인턴", line: "오늘의 데이터를 바탕으로 내일의 정책을 봅니다.", desc: "거시적 트렌드 분석과 참신한 정책 기획안 도출에 능하며, 이를 정교한 보고서 구조물로 안착시킵니다. 아이디어를 현실화하는 구조 설계력이 뛰어납니다.", match: "CVRP (독립 연구원)", matchBody: "정책 비전과 깊이 있는 리서치 분석 데이터를 완벽하게 공급해 주므로 공모전 기획서 작성 시 독보적인 퀄리티를 완성합니다.", clash: "CFRA (팩트 폭격기)", clashBody: "미래 비전을 펼치려 할 때마다 현재의 예산 규정이나 지침 한계를 들이밀며 아이디어의 초동 단계부터 찬물을 끼얹기 쉽습니다." },
+        "OVRA": { title: "아이디어 뱅크 인턴", line: "경계 없는 발상으로 실무에 활력을 줍니다.", desc: "회의실에서 가장 유연하고 창의적인 대안을 지속해서 쏟내며, 다양한 아이디어를 조율하는 오픈 이노베이션형 인턴입니다. 브레인스토밍의 중추 역할을 담당합니다.", match: "CVRA (재야의 고수)", matchBody: "서로 생각의 한계를 자극하는 혁신적인 기획력을 주고받으며, 현장 매칭형 미션에서 압도적 우위를 갖습니다.", clash: "CFRP (조용한 모범생)", clashBody: "미리 정해둔 서식 매뉴얼과 안전한 기안 양식의 틀을 고수하기 원하므로, 혁신적인 제안을 가져올 때 조율에 높은 벽을 느낍니다." },
+        "OVEP": { title: "비전 멘토 인턴", line: "가치 있는 공공의 미래와 상생을 지향합니다.", desc: "중소벤처 생태계의 상생 가치와 동기 인턴십의 본질적 의미에 깊은 애정을 가집니다. 조원들을 온화하게 조율하며 중장기 비전을 기획하는 데 탁월합니다.", match: "CVEP (이상적인 관찰자)", matchBody: "공동의 지향점과 정서적 가치를 조용히 함께 지지하고 공감해 주므로 가장 스트레스 없는 유기적 연대감 속에서 업무를 수행합니다.", clash: "OFRA (스피드 해결사)", clashBody: "과정의 정서적 교감보다는 당장 결론 중심의 엑셀 결과물 제출과 스피드만 밀어붙여 숨이 막힙니다." },
+        "OVEA": { title: "자유로운 영혼 인턴", line: "정형화되지 않은 안목으로 신선함을 선물합니다.", desc: "유연하고 트렌디한 감수성을 보유하여 고루한 홍보 방식에 새로운 자극을 줍니다. 정형화된 서류 미션보다는 자율성이 부여된 창의 미션에서 두각을 나타냅니다.", match: "CVEA (감성 아티스트)", matchBody: "상상의 제약을 두지 않고 유연하게 비주얼과 콘셉트를 매칭해 주므로 자유도가 높은 정책 홍보 레이스에서 강력한 크리에이티브를 뽐냅니다.", clash: "OFRP (프로 행정러)", clashBody: "자간 단위 서식 교정과 일별 타임라인 이행 보고 등 숨 막히는 관리 체계와 감시 시스템을 요구하여 실무적 탈진을 유발합니다." },
+        "CFRP": { title: "조용한 모범생 인턴", line: "보이지 않는 곳에서 완벽한 서류를 빚어냅니다.", desc: "주어진 서식 규칙과 가이드라인을 깊이 숙지하고 묵묵하게 계획대로 업무를 처리합니다. 눈에 띄게 나서기보다 본인 몫의 파트를 완벽한 서류로 완성해 내는 핵심 인재입니다.", match: "OFRP (프로 행정러)", matchBody: "조의 리더로서 명확한 기한 배분과 논리적 방향을 잡아주면 지시 사항을 가장 정교하고 빈틈없이 문서로 안착시키는 환상의 케미를 띱니다.", clash: "OVRA (아이디어 뱅크)", clashBody: "매 회의 때마다 기존 서식 구조를 깨고 새로운 방향으로 바꾸자는 임기응변식 변경안을 쏟아내어 정밀한 계획을 꼬이게 만듭니다." },
+        "CFRA": { title: "팩트 폭격기 인턴", line: "오차 없는 이성과 통계로 가짜를 골라냅니다.", desc: "철저히 사실과 이성적 통계에 근거해 실무를 처리합니다. 기안문 서류 내 미세한 수치 오류나 장평/자간 깨짐 등을 완벽하게 교정하는 꼼꼼함을 보유하고 있습니다.", match: "OFRA (스피드 해결사)", matchBody: "현안 처리 속도가 빠른 리더 옆에서 객석의 팩트 근거를 명확하게 정돈해 서포트하므로 실무진과의 소통 결재에서 최고가 됩니다.", clash: "OVEP (비전 멘토)", clashBody: "근거 데이터가 불충분한 상태에서 장기적 비전론이나 인턴십의 상생 가치관 등 감성적 논리로 설득하려 할 때 피로감을 호소합니다." },
+        "CFEP": { title: "묵묵한 지원군 인턴", line: "조원들의 등 뒤에서 조용히 평화를 지킵니다.", desc: "자신을 굳이 드러내지 않으면서도 사전에 계획된 팀 과업 일정을 착실히 이행합니다. 조원들의 컨디션과 보이지 않는 고충을 묵묵히 챙겨주는 수호자 스타일입니다.", match: "OFEP (조화로운 리더)", matchBody: "팀원의 마음을 감성적으로 이끄는 리더의 방향성을 전폭 신뢰하며, 뒤에서 빈틈없는 자료 수집과 정서적 완충지대 역할을 도맡아 냅니다.", clash: "OVRA (아이디어 뱅크)", clashBody: "지속해서 불확실한 신규 아이디어를 들고 와 조의 정해진 틀을 흔들고, 팀원 간의 조용했던 관계망에 잦은 돌발 회의를 주선해 에너지를 방전시킵니다." },
+        "CFEA": { title: "다재다능 은둔자 인턴", line: "어떤 실무 변화에도 조용히 적응해 냅니다.", desc: "굳이 튀려 하지 않지만, 갑작스러운 직무 전환이나 긴급한 서식 교정 요구 등 환경 변화에 유연하고 다재다능하게 대처하는 실속파 인턴입니다. 임기응변 능력이 내실 있게 탄탄합니다.", match: "OFEA (분위기 메이커)", matchBody: "외부 소통과 대외적 발표는 리더가 유쾌하게 전담하고, 실무의 복잡한 멀티태스킹은 본인이 조용히 수습해 주며 가장 상호 보완적인 밸런스를 만듭니다.", clash: "OVRP (전략 기획가)", clashBody: "너무 거대하고 무거운 기획서의 마일스톤 서류 작성을 끝없이 지시하며 끊임없이 깊이 있는 이론 연구 수정을 요구해 실무 피로도를 유발합니다." },
+        "CVRP": { title: "독립 연구원 인턴", line: "홀로 깊은 사색을 거쳐 정책의 본질을 찾습니다.", desc: "벤처/스타트업 동향 분석 등 독립적인 공간에서 집중할 때 가장 뛰어난 분석 깊이를 냅니다. 거시적 안목과 분석 논리를 동시에 보유하여 뼈대 깊은 완성도를 뿜어냅니다.", match: "OVRP (전략 기획가)", matchBody: "서로 생각하는 구조의 비전 스케일이 맞습니다. 고도화된 리서치 결과와 거시적 논리를 완벽히 이해하고 보고서 구조물로 반영해 줄 최고의 파트너입니다.", clash: "OFEA (분위기 메이커)", clashBody: "수시로 자리에 찾아와 대화를 걸거나 퇴근 후 잦은 단체 회식, 사적인 소모임 등을 권유하여 개인적 실무 고독 시간을 무참히 방해받습니다." },
+        "CVRA": { title: "재야의 고수 인턴", line: "침묵 끝에 결정적인 한 방을 제시합니다.", desc: "평소 팀 회의 시에는 조용히 관조하는 성향이지만, 미션 마감 직전이나 임기응변이 필요한 퀴즈쇼 등의 상황에서 판을 뒤집는 결정적인 창의 팁과 돌파구를 뚝딱 내놓습니다.", match: "OVRA (아이디어 뱅크)", matchBody: "상호 간 유연하고 혁신적인 아이디어 배틀의 문을 열어두어, 두 뇌가 결합했을 때 공모전이나 해커톤 미션에서 절대적인 우승 깃발 쟁취합니다.", clash: "OFEP (조화로운 리더)", clashBody: "초반부터 꼼꼼하게 짜둔 완벽한 마일스톤과 조원 간 분배 계획에 맞춰 고분고분하게만 움직이길 압박하므로 자율성이 막혀 답답함을 느깁니다." },
+        "CVEP": { title: "이상적인 관찰자 인턴", line: "진심 어린 공감과 가치 있는 화합을 꿈꿉니다.", desc: "조원들의 아주 미세한 기분 변화와 고충을 조용히 다독여 주는 마음 따뜻한 인턴입니다. 공익을 향한 진정성과 가치관이 뚜렷하며 보고서 작성 시에도 감성적인 울림을 담아냅니다.", match: "OVEP (비전 멘토)", matchBody: "인턴십의 진정한 공공 가치와 청년 성장의 장기적 비전을 서로 훼손 없이 완벽히 공유하고 지지해 주는 정서적 안식처가 됩니다.", clash: "OFRA (스피드 해결사)", clashBody: "업무 과정의 정서적 교감은 무가치한 낭비로 치부하고 오직 현실적인 수치와 결론 중심의 스피드 레이스만 강요하여 상처를 주기 쉽습니다." },
+        "CVEA": { title: "감성 아티스트 인턴", line: "유연한 영감으로 캔버스 위의 보고서를 그립니다.", desc: "경직된 서식의 틀에 얽매이지 않고, 청년들의 감성을 자극할 수 있는 트렌디한 콘셉트 디자인이나 창의적인 카드뉴스, UI 기획 분야에서 탁월한 감각을 발휘합니다.", match: "OVEA (자유로운 영혼)", matchBody: "생각의 제약 없이 트렌디하고 힙한 아이디어를 함께 던지며 비주얼과 콘텐츠 구조를 가장 파격적이고 아름답게 진화시키는 영혼의 단짝입니다.", clash: "OFRP (프로 행정러)", clashBody: "시작 정렬 오차, 폰트 규격 미달 등 숨 막히는 아래아한글 서식 검열 기준을 들이대며 본인의 창의적 시도들을 잔인하게 난도질합니다." }
+    };
+
+    let idx = 0;
+    let scores = { EI: 0, SN: 0, TF: 0, JP: 0 };
+    let clickCount = 0;
+    let clickTimer = null;
+
+    function triggerHiddenAdmin() {
+        clickCount++;
+        if (clickCount === 1) {
+            clickTimer = setTimeout(() => { clickCount = 0; }, 1500); 
+        }
+        if (clickCount >= 3) {
+            clearTimeout(clickTimer);
+            clickCount = 0;
+            toggleAdminPanel();
+        }
+    }
+
+    function switchView(panelId) {
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.getElementById(panelId).classList.add('active');
+        if(panelId === 'panel-quiz') loadQuestion();
+    }
+
+    function loadQuestion() {
+        if (idx >= questions.length) {
+            calculateResult();
+            return;
+        }
+        const currentQ = questions[idx];
+        document.getElementById('quiz-title').innerText = `${idx + 1}. ${currentQ.q}`;
+        document.getElementById('ansA').innerText = currentQ.a;
+        document.getElementById('ansB').innerText = currentQ.b;
+        document.getElementById('fill-bar').style.width = (idx / questions.length) * 100 + '%';
+    }
+
+    function processAnswer(choice) {
+        const currentQ = questions[idx];
+        scores[currentQ.type] += (choice === 'A') ? 1 : -1;
+        idx++;
+        loadQuestion();
+    }
+
+    function calculateResult() {
+        switchView('panel-result');
+        let mbti = "";
+        mbti += (scores.EI >= 0) ? "O" : "C";
+        mbti += (scores.SN >= 0) ? "F" : "V";
+        mbti += (scores.TF >= 0) ? "R" : "E";
+        mbti += (scores.JP >= 0) ? "P" : "A";
+
+        const p = profiles[mbti];
+        document.getElementById('res-code').innerText = mbti;
+        document.getElementById('res-title').innerText = p.title;
+        document.getElementById('res-line').innerText = p.line;
+        document.getElementById('res-full').innerText = p.desc;
+        
+        document.getElementById('card-good-title').innerText = "최고의 파트너: " + p.match;
+        document.getElementById('card-good-desc').innerText = p.matchBody;
+        document.getElementById('card-bad-title').innerText = "주의대상 파트너: " + p.clash;
+        document.getElementById('card-bad-desc').innerText = p.clashBody;
+
+        let db = JSON.parse(localStorage.getItem('gok_mbti_db')) || [];
+        db.push(mbti);
+        localStorage.setItem('gok_mbti_db', JSON.stringify(db));
+    }
+
+    function toggleAdminPanel() {
+        const frame = document.getElementById('main-frame');
+        frame.style.maxWidth = "1100px"; 
+        switchView('panel-admin');
+        drawScreenDashboard();
+    }
+
+    function exitAdminPanel() {
+        const frame = document.getElementById('main-frame');
+        frame.style.maxWidth = "500px"; 
+        switchView('panel-intro');
+    }
+
+    function clearMockDatabase() {
+        if(confirm("현재까지 누적된 진단 데이터를 완전히 리셋하시겠습니까?")) {
+            localStorage.removeItem('gok_mbti_db');
+            alert("대시보드 데이터가 완전히 초기화되었습니다.");
+            drawScreenDashboard();
+            document.getElementById('scr-desc').innerHTML = `<div class="desc-placeholder">좌측의 인턴 유형을 선택하시면<br>대형 브리핑 카드가 활성화됩니다.</div>`;
+        }
+    }
+
+    function drawScreenDashboard() {
+        const db = JSON.parse(localStorage.getItem('gok_mbti_db')) || [];
+        document.getElementById('m-total').innerText = db.length + "명";
+
+        let counts = {};
+        Object.keys(profiles).forEach(k => counts[k] = 0);
+        db.forEach(code => { if(counts[code] !== undefined) counts[code]++; });
+
+        let max = -1, maxKey = "데이터 없음";
+        Object.keys(counts).forEach(k => {
+            if(counts[k] > max && counts[k] > 0) { max = counts[k]; maxKey = profiles[k].title; }
+        });
+        document.getElementById('m-trend').innerText = db.length > 0 ? maxKey + ` (${max}명)` : "데이터 없음";
+
+        const chartZone = document.getElementById('scr-chart');
+        chartZone.innerHTML = "";
+
+        Object.keys(counts).forEach(key => {
+            const cnt = counts[key];
+            const pct = db.length > 0 ? (cnt / db.length) * 100 : 0;
+            const row = document.createElement('div');
+            row.className = "scr-row";
+            row.id = `row-${key}`;
+            row.innerHTML = `
+                <div class="scr-label">${profiles[key].title.split(" ")[0]} (${key})</div>
+                <div class="scr-bar-bg"><div class="scr-bar-fill" style="width: ${pct}%"></div></div>
+                <div class="scr-val">${cnt}명</div>
+            `;
+            row.onclick = () => focusTypeDescription(key);
+            chartZone.appendChild(row);
+        });
+    }
+
+    function focusTypeDescription(key) {
+        document.querySelectorAll('.scr-row').forEach(r => r.classList.remove('selected'));
+        document.getElementById(`row-${key}`).classList.add('selected');
+
+        const p = profiles[key];
+        const descZone = document.getElementById('scr-desc');
+        descZone.innerHTML = `
+            <div style="background-color: var(--gok-blue); color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 11px; font-weight:700; align-self: flex-start; margin-bottom:12px;">${key} 심층 분석</div>
+            <h1 style="font-size: 24px; font-weight:800; color: var(--gok-blue); margin-bottom:8px;">${p.title}</h1>
+            <p style="font-size: 14px; font-weight:700; color: var(--gok-green); margin-bottom:14px;">"${p.line}"</p>
+            <p style="font-size: 13.5px; line-height:1.6; color: var(--text-sub); background:#fff; padding:14px; border-radius:10px; border:1px solid var(--border-line); margin-bottom:14px;">${p.desc}</p>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                <div style="background:#f2f8ff; padding:10px; border-radius:8px; font-size:12px;"><strong style="color:var(--gok-blue);">★ 최고의 파트너:</strong><br>${p.match}</div>
+                <div style="background:#fff5f5; padding:10px; border-radius:8px; font-size:12px;"><strong style="color:var(--gok-red);">⚠️ 주의대상 파트너:</strong><br>${p.clash}</div>
+            </div>
+        `;
+    }
+</script>
+
+</body>
+</html>
